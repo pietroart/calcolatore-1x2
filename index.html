@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calcolatore Copertura 1X2</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 30px auto;
+      padding: 20px;
+      background: #f7f7f7;
+      color: #222;
+    }
+
+    .box {
+      background: white;
+      padding: 20px;
+      border-radius: 14px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 20px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    input {
+      padding: 10px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 12px 18px;
+      font-size: 16px;
+      border: none;
+      border-radius: 10px;
+      background: #163d7a;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      opacity: 0.95;
+    }
+
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #eef4ff;
+      border-radius: 10px;
+      line-height: 1.7;
+    }
+
+    .warning {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #fff4e5;
+      color: #8a5300;
+    }
+
+    .ok {
+      background: #e9f9ee;
+      color: #146c2e;
+    }
+
+    strong {
+      font-size: 17px;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>Calcolatore Copertura 1X2</h1>
+
+    <div class="row">
+      <label for="quota1">Quota 1</label>
+      <input type="number" id="quota1" step="0.01" value="2.70">
+    </div>
+
+    <div class="row">
+      <label for="quotax">Quota X</label>
+      <input type="number" id="quotax" step="0.01" value="2.95">
+    </div>
+
+    <div class="row">
+      <label for="quota2">Quota 2</label>
+      <input type="number" id="quota2" step="0.01" value="2.55">
+    </div>
+
+    <div class="row">
+      <label for="budget">Budget €</label>
+      <input type="number" id="budget" step="0.01" value="100">
+    </div>
+
+    <button onclick="calcola()">Calcola</button>
+
+    <div id="output"></div>
+  </div>
+
+  <script>
+    function calcola() {
+      const q1 = parseFloat(document.getElementById("quota1").value);
+      const qx = parseFloat(document.getElementById("quotax").value);
+      const q2 = parseFloat(document.getElementById("quota2").value);
+      const budget = parseFloat(document.getElementById("budget").value);
+
+      const output = document.getElementById("output");
+
+      if (!q1 || !qx || !q2 || !budget || q1 <= 1 || qx <= 1 || q2 <= 1 || budget <= 0) {
+        output.innerHTML = `<div class="warning">Inserisci valori validi.</div>`;
+        return;
+      }
+
+      const somma = (1 / q1) + (1 / qx) + (1 / q2);
+
+      const puntata1 = budget * (1 / q1) / somma;
+      const puntataX = budget * (1 / qx) / somma;
+      const puntata2 = budget * (1 / q2) / somma;
+
+      const ritorno1 = puntata1 * q1;
+      const ritornoX = puntataX * qx;
+      const ritorno2 = puntata2 * q2;
+
+      const profitto1 = ritorno1 - budget;
+      const profittoX = ritornoX - budget;
+      const profitto2 = ritorno2 - budget;
+
+      const arbitraggio = somma < 1;
+
+      output.innerHTML = `
+        <div class="result">
+          <strong>Puntate consigliate</strong><br>
+          1: € ${puntata1.toFixed(2)}<br>
+          X: € ${puntataX.toFixed(2)}<br>
+          2: € ${puntata2.toFixed(2)}<br><br>
+
+          <strong>Ritorni</strong><br>
+          Se esce 1: € ${ritorno1.toFixed(2)} (${profitto1 >= 0 ? "+" : ""}${profitto1.toFixed(2)})<br>
+          Se esce X: € ${ritornoX.toFixed(2)} (${profittoX >= 0 ? "+" : ""}${profittoX.toFixed(2)})<br>
+          Se esce 2: € ${ritorno2.toFixed(2)} (${profitto2 >= 0 ? "+" : ""}${profitto2.toFixed(2)})<br><br>
+
+          <strong>Indice arbitraggio</strong>: ${somma.toFixed(4)}
+        </div>
+
+        <div class="${arbitraggio ? 'warning ok' : 'warning'}">
+          ${
+            arbitraggio
+              ? "C'è arbitraggio: con queste quote puoi coprirti con profitto."
+              : "Non c'è arbitraggio: questa distribuzione minimizza la perdita, ma non garantisce profitto."
+          }
+        </div>
+      `;
+    }
+
+    calcola();
+  </script>
+</body>
+</html>
